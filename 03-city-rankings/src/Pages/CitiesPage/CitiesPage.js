@@ -40,6 +40,8 @@ export default function CitiesPage() {
       orderBy: orderBy,
       ...actFilters
     })
+
+    return () => citiesService.close()
   }, [order, orderBy, actFilters, page])
 
   const navigate = useNavigate()

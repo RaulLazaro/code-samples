@@ -2,7 +2,7 @@
 
 **[Live demo](https://code-samples.raullazaro.com/demo/03-city-rankings/)**
 
-**Stack:** React 17, RxJS, styled-components, Server-Sent Events (mocked).
+**Stack:** React 17, RxJS, styled-components, live data (mocked in the page).
 
 ## The challenge
 
@@ -16,19 +16,20 @@ detail view.
 
 - **Real-time streaming:** the original Express backend emitted SSE updates
   every second, recomputing each city's metric and re-ranking the full list.
-  That behaviour is reproduced in full by an in-browser **service worker**
-  (`public/sw.js`) using `ReadableStream` + `text/event-stream`, seeded from the
-  real 500-city dataset (`public/data.json`) — no server required.
+  That behaviour is reproduced by an **in-page store**
+  (`src/Services/citiesStore.js`) seeded from the real 500-city dataset
+  (`public/data.json`): it updates once a second and pushes the new snapshot to
+  an RxJS observable. No server and no service worker — a worker's memory is
+  not durable, and a failed registration used to leave the table empty.
 - React functional components, RxJS observables, styled-components theming
 - Table sorting/filtering (country, population range, name) and pagination
 - Per-city detail route
 
 ## How it runs
 
-Open the demo: the service worker seeds the 500-city dataset and immediately
-starts streaming live re-rankings. On the very first visit the page reloads once
-so the service worker can take control (standard first-load service-worker
-behaviour).
+Open the demo: the in-page store seeds the 500-city dataset and immediately
+starts the one-second re-ranking. There is no first-visit reload, no worker
+registration to wait for and no fallback path that can render an empty table.
 
 > Note: the original project brief was not preserved in the source repository,
 > so this description summarizes what the implementation does.

@@ -2,7 +2,7 @@
   "name": "react-live-city-demo",
   "version": "0.1.0",
   "private": true,
-  "homepage": "/demo/03-react-express-2023/",
+  "homepage": "/demo/03-city-rankings/",
   "dependencies": {
     "@testing-library/jest-dom": "^5.16.2",
     "@testing-library/react": "^12.1.3",

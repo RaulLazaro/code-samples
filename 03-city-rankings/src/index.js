@@ -7,56 +7,21 @@ import reportWebVitals from './reportWebVitals'
 import { Normalize } from 'styled-normalize'
 import GlobalStyles from './GlobalStyles'
 
-// The in-browser mock backend lives in a service worker. On the first visit the
-// page isn't controlled by it yet, so wait until it's active and reload once if
-// needed before mounting — otherwise the SSE stream would hit the network.
-const SW_KEY = 'sw-primed:' + location.pathname.replace(/\/index\.html$/, '/')
-
-const ensureServiceWorker = async () => {
-  if (!('serviceWorker' in navigator)) return
-
-  try {
-    const reg = await navigator.serviceWorker.register(`${process.env.PUBLIC_URL}/sw.js`)
-    await navigator.serviceWorker.ready
-
-    if (navigator.serviceWorker.controller) {
-      sessionStorage.removeItem(SW_KEY)
-      return
-    }
-
-    if (reg.active) {
-      reg.active.postMessage({ type: 'CLAIM' })
-    }
-
-    await new Promise((resolve) => {
-      const timeout = setTimeout(resolve, 3000)
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        clearTimeout(timeout)
-        resolve()
-      }, { once: true })
-    })
-  } catch (error) {
-    console.error('SW registration failed', error)
-  }
-}
-
-const mount = () => {
-  ReactDOM.render(
-    <React.StrictMode>
-      <Normalize />
-      <GlobalStyles />
-      <HashRouter>
-        <Routes>
-          <Route path="/" element={<CitiesPage />} />
-          <Route path=":city" element={<CityPage />} />
-        </Routes>
-      </HashRouter>
-    </React.StrictMode>,
-    document.getElementById('root')
-  )
-}
-
-ensureServiceWorker().then(mount)
+// The mock backend lives in `Services/citiesStore.js`, in the page. There is no
+// service worker to register or wait for before mounting.
+ReactDOM.render(
+  <React.StrictMode>
+    <Normalize />
+    <GlobalStyles />
+    <HashRouter>
+      <Routes>
+        <Route path="/" element={<CitiesPage />} />
+        <Route path=":city" element={<CityPage />} />
+      </Routes>
+    </HashRouter>
+  </React.StrictMode>,
+  document.getElementById('root')
+)
 
 // If you want to start measuring performance in your app, pass a function
 // to log results (for example: reportWebVitals(console.log))
