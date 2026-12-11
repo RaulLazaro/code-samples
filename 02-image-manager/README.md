@@ -22,16 +22,20 @@
 
 ## What it demonstrates
 
-- ES6 modules, async/await, `fetch` with `GET` / `PATCH`
+- ES6 modules, async/await, an in-memory data service with the original
+  `GET` / `PATCH` semantics
 - Webpack bundling, Babel transpilation, HTML/CSS extraction
 - DOM construction, event delegation, dynamic form fields (checkbox, number, textarea)
 
 ## How it runs
 
-The original brief expected an Express API. Here the API is served by an
-in-browser **service worker** (`public/sw.js`) that intercepts `GET /images` and
-`PATCH /images/:id`, backed by the original 10-record dataset
-(`public/images_data.json`) kept fully in memory. No server required.
+The original brief expected an Express API. Here it is replaced by an
+**in-page module** (`src/services/data-service.js`): it loads the original
+10-record dataset (`public/images_data.json`) once and applies the `GET` /
+`PATCH` edits to that copy in memory. No server, and no service worker: the
+browser can stop a worker at any time, and a failed registration used to leave
+the page empty. `public/sw.js` is now a cleanup worker that unregisters the one
+older visitors still have.
 
 ```bash
 npm install

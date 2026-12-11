@@ -23,6 +23,7 @@ export default function CityPage() {
 
     return () => {
       subscription.unsubscribe()
+      cityService.close()
     }
   }, [params.city])
 

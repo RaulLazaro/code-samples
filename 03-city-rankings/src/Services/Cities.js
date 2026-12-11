@@ -1,4 +1,5 @@
 import { Observable } from 'rxjs'
+import { getSnapshot, loadCities, subscribe } from './citiesStore'
 
 export default class CitiesService {
   constructor() {
@@ -12,32 +13,25 @@ export default class CitiesService {
   }
 
   getCities(options) {
-    if (this.events) this.events.close()
-    const url = new URL('cities', window.location.href)
+    this.close()
+    this.options = options
 
-    Object.entries(options).forEach((entry) => {
-      const [key, value] = entry
-      url.searchParams.append(key, value)
-    })
-
-    this.events = new EventSource(url.toString())
-
-    this.events.onmessage = (event) => {
-      const cities = JSON.parse(event.data)
-      this.subscriber.next(cities)
-    }
-
-    // Fallback: if the SW isn't intercepting (e.g. custom domain without
-    // CNAME), the EventSource will fail. Load data.json directly and push
-    // the initial snapshot so the demo still renders.
-    this.events.onerror = () => {
-      this.events.close()
-      fetch('data.json')
-        .then(r => r.json())
-        .then(data => {
-          this.subscriber.next(data)
-        })
-    }
+    loadCities()
+      .then(() => {
+        this.emit()
+        this.unsubscribe = subscribe(() => this.emit())
+      })
+      .catch((error) => {
+        console.error('Could not load the cities dataset', error)
+      })
   }
-}
+
+  emit() {
+    if (this.subscriber) this.subscriber.next(getSnapshot(this.options))
+  }
+
+  close() {
+    if (this.unsubscribe) this.unsubscribe()
+    this.unsubscribe = null
+  }
 }

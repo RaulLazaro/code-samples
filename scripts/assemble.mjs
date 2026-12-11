@@ -14,7 +14,7 @@ const siteDir = join(root, 'site')
 const demos = [
   { id: '01-product-cart', src: '01-product-cart/dist/angular-product-cart', title: 'Product Cart', subtitle: 'Angular 8 · 2020' },
   { id: '02-image-manager', src: '02-image-manager/dist', title: 'Image Manager', subtitle: 'Webpack, ES6 · 2021' },
-  { id: '03-city-rankings', src: '03-city-rankings/build', title: 'City Rankings', subtitle: 'React 17, SSE · 2023' },
+  { id: '03-city-rankings', src: '03-city-rankings/build', title: 'City Rankings', subtitle: 'React 17, live data · 2023' },
   { id: '04-grouped-tasks', src: '04-grouped-tasks/build', title: 'Grouped Tasks', subtitle: 'React 18 · 2023' },
 ]
 

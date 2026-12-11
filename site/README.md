@@ -14,7 +14,7 @@ mock, so every demo runs fully static with zero servers.
 |---|------|------|-------|---------------|------|
 | 01 | Product Cart | 2020 | Angular 8 | Angular components, services, shopping cart | [`/demo/01-product-cart/`](/demo/01-product-cart/) |
 | 02 | Image Manager | 2021 | Webpack, JS (ES6) | JS bundling, data display & inline editing | [`/demo/02-image-manager/`](/demo/02-image-manager/) |
-| 03 | City Rankings | 2023 | React 17, SSE (mocked) | Server-Sent Events, streaming data, reactive UI | [`/demo/03-city-rankings/`](/demo/03-city-rankings/) |
+| 03 | City Rankings | 2023 | React 17, live data (mocked) | Streaming data, one-second updates, reactive UI | [`/demo/03-city-rankings/`](/demo/03-city-rankings/) |
 | 04 | Grouped Tasks | 2023 | React 18 | Component design, grouped task progress | [`/demo/04-grouped-tasks/`](/demo/04-grouped-tasks/) |
 
 ## Skills demonstrated
@@ -23,8 +23,8 @@ mock, so every demo runs fully static with zero servers.
   event delegation, bundling with Webpack and Babel.
 - **Frameworks**: Angular 8 (components, services, DI), React 17 & 18
   (function components, hooks, context, styled-components) and React Router.
-- **Reactive / real-time**: RxJS observables and a faithful reproduction of a
-  Server-Sent Events stream (re-ranking every second) in a service worker.
+- **Reactive / real-time**: an RxJS observable fed by a one-second stream of
+  re-ranked cities, with filters, sorting and pagination applied client-side.
 - **Architecture & testing**: separation of services, reusable components,
   unit tests (Karma/Jasmine, React Testing Library).
 - **Tooling & build**: Webpack, Create React App, Angular CLI, production
@@ -51,12 +51,15 @@ cd site && npx serve .
 ## How the backends work
 
 - **Demo 02 (Image Manager)** and **Demo 03 (Live City Rankings)** originally had
-  an Express backend. Their endpoints are now reproduced in an in-browser
-  **service worker** that intercepts the requests — no server required.
-- **Demo 02** implements the CRUD `GET` / `PATCH` image API over the original
-  dataset.
-- **Demo 03** reproduces the original Server-Sent Events stream (re-ranking a
-  500-city dataset every second), served from the aggregated static bundle.
+  an Express backend. Their endpoints are now reproduced by an **in-page mock**
+  (`src/services`, `src/Services`): the dataset loads from a static JSON, edits
+  and the one-second update live in memory. No server and no service worker.
+- Earlier versions used a service worker for the mock. `public/sw.js` is now a
+  cleanup worker that unregisters the old one and reloads the page once.
+- **Demo 02** applies the original `GET` / `PATCH` image edits to an in-memory
+  copy of the dataset.
+- **Demo 03** reproduces the original live ranking (a 500-city dataset
+  re-ranked every second) from the aggregated static bundle.
 
 ## Deploy
 

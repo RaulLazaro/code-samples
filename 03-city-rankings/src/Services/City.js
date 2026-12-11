@@ -1,4 +1,5 @@
 import { Observable } from 'rxjs'
+import { getCitySnapshot, loadCities, subscribe } from './citiesStore'
 
 export default class CityService {
   constructor() {
@@ -12,13 +13,26 @@ export default class CityService {
   }
 
   getCity(city) {
-    if (this.events) this.events.close()
-    const url = new URL(`cities/${city}`, window.location.href)
+    this.close()
+    this.name = city
 
-    this.events = new EventSource(url.toString())
+    loadCities()
+      .then(() => {
+        this.emit()
+        this.unsubscribe = subscribe(() => this.emit())
+      })
+      .catch((error) => {
+        console.error('Could not load the cities dataset', error)
+      })
+  }
 
-    this.events.onmessage = (event) => {
-      this.subscriber.next(JSON.parse(event.data))
-    }
+  emit() {
+    const city = getCitySnapshot(this.name)
+    if (city && this.subscriber) this.subscriber.next(city)
+  }
+
+  close() {
+    if (this.unsubscribe) this.unsubscribe()
+    this.unsubscribe = null
   }
 }
